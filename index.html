@@ -50,6 +50,101 @@
     });
   })();
 </script>
+<script>
+/* PostHog intent events for the lead funnel. GA is untouched.
+   This site has no lead forms, so form_start and generate_lead are not sent.
+   capture() is a no-op when PostHog was not initialized (local and preview hosts). */
+(function () {
+  var INTENT_TEXT = /(?:^|\b)(contact|contato|contacto|book(?:\s+a\s+call)?|agendar|schedule(?:\s+a(?:\s+call)?)?|demo|talk to us|let'?s talk|get in touch|hablemos|fale conosco|falar conosco|whatsapp|case study|caso de (?:éxito|exito|sucesso)|estudo de caso|read (?:the )?case|view (?:the )?case|ver (?:el |o )?caso)(?:\b|$)/i;
+
+  function capture(name, props) {
+    try {
+      var ph = window.posthog;
+      if (!ph || typeof ph.capture !== 'function') return;
+      ph.capture(name, props);
+    } catch (err) {}
+  }
+
+  function scrub(value) {
+    return String(value).replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[redacted]');
+  }
+
+  function labelOf(el) {
+    var raw = '';
+    try {
+      raw = el.innerText || el.textContent || el.getAttribute('aria-label') || '';
+    } catch (err) {
+      raw = '';
+    }
+    return String(raw).replace(/\s+/g, ' ').trim().slice(0, 160);
+  }
+
+  function hrefOf(el) {
+    var raw = el.getAttribute && el.getAttribute('href');
+    return raw ? String(raw).trim() : '';
+  }
+
+  function pageArea() {
+    var parts = String(location.pathname || '/').split('/').filter(Boolean);
+    if (parts.length && parts[parts.length - 1].toLowerCase() === 'index.html') parts.pop();
+    var locale = parts[0] && parts[0].toLowerCase();
+    if (locale === 'en' || locale === 'es' || locale === 'pt' || locale === 'zh') parts.shift();
+    if (!parts.length) return 'service:sports-vision';
+    var head = parts[0].toLowerCase();
+    if (head === 'blog' || head === 'demo') return head;
+    if (head === 'case' || head === 'cases' || head === 'work' || head === 'case-study' || head === 'case-studies') {
+      return 'case:' + (parts[1] || 'index');
+    }
+    if (head === 'service' || head === 'services') return 'service:' + (parts[1] || 'index');
+    return 'service:' + head;
+  }
+
+  function hrefIntent(href) {
+    if (!href || href.charAt(0) === '#') return false;
+    var url;
+    try {
+      url = new URL(href, location.href);
+    } catch (err) {
+      return false;
+    }
+    if (url.protocol === 'mailto:' || url.protocol === 'tel:') return true;
+    var host = (url.hostname || '').toLowerCase();
+    if (host === 'meet.ataraxydigital.com') return true;
+    if (host === 'calendly.com' || host.slice(-13) === '.calendly.com') return true;
+    if (host === 'wa.me' || host === 'whatsapp.com' || host.slice(-13) === '.whatsapp.com') return true;
+    var path = (url.pathname || '').toLowerCase();
+    if (/^\/demo(?:\/|$)/.test(path)) return true;
+    if (/^\/(?:cases|case-studies|case-study)(?:\/|$)/.test(path)) return true;
+    if (/^\/case\/[^/]+/.test(path)) return true;
+    return false;
+  }
+
+  function isIntent(el) {
+    if (!el) return false;
+    if (hrefIntent(hrefOf(el))) return true;
+    var label = labelOf(el);
+    if (!label || label.length > 80) return false;
+    return INTENT_TEXT.test(label);
+  }
+
+  document.addEventListener('click', function (ev) {
+    try {
+      var node = ev.target;
+      if (!node) return;
+      if (node.nodeType !== 1) node = node.parentElement;
+      if (!node || !node.closest) return;
+      var el = node.closest('a, button');
+      if (!isIntent(el)) return;
+      capture('cta_click', {
+        cta_text: scrub(labelOf(el)),
+        cta_href: scrub(hrefOf(el)),
+        page_area: pageArea(),
+        page_path: location.pathname
+      });
+    } catch (err) {}
+  }, true);
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&amp;family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
