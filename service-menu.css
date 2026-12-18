@@ -1,0 +1,45 @@
+/* Keep the Services list reachable by keyboard and on short screens. */
+nav .nav-dd:focus-within .nav-dd-menu { display:flex }
+nav .nav-dd-menu { max-height:calc(100dvh - 100px); overflow-y:auto; overscroll-behavior:contain }
+nav .nav-links a:focus-visible, nav .service-toggle:focus-visible { outline:2px solid #62ddf3; outline-offset:2px }
+nav .service-toggle { display:none }
+@media (max-width:860px) {
+  nav.has-service-menu .axy-philosophy-mobile { display:none }
+  nav .service-toggle {
+    display:grid; place-items:center; width:40px; height:40px; padding:0; flex:none;
+    background:transparent; color:inherit; border:1px solid var(--line,#ffffff26);
+    border-radius:10px; cursor:pointer; margin-right:-5px
+  }
+  nav .service-toggle::before { content:""; width:18px; height:2px; background:currentColor; box-shadow:0 -6px,0 6px }
+  nav .service-toggle[aria-expanded="true"]::before { content:"×"; font:26px/1 sans-serif; width:auto; height:auto; background:none; box-shadow:none }
+  nav.has-service-menu .nav-links { display:none }
+  nav.has-service-menu .nav-links.menu-open {
+    position:absolute; top:100%; inset-inline:0; display:flex; flex-direction:column;
+    align-items:stretch; gap:0; padding:12px 5vw 24px; background:var(--bg-panel,#0a0c11);
+    border-bottom:1px solid var(--line,#ffffff26); max-height:calc(100vh - 90px);
+    max-height:calc(100dvh - 90px); overflow-y:auto; overscroll-behavior:contain;
+    box-shadow:0 25px 40px #0006
+  }
+  nav .menu-open .nav-dd { padding:0; margin:0 }
+  nav .menu-open .nav-dd-menu {
+    display:flex; position:static; max-height:none; min-width:0; overflow:visible; box-shadow:none;
+    padding:0 0 10px 14px; margin:0 0 8px; border:0; border-radius:0; background:none;
+    border-bottom:1px solid var(--line,#ffffff26)
+  }
+  nav .menu-open a, nav .menu-open .nav-dd-menu a {
+    display:block; padding:11px 4px; font-size:15px; line-height:1.45;
+    white-space:normal; overflow-wrap:anywhere
+  }
+  nav .menu-open .nav-dd-trigger { color:var(--text,#eef1f6); font-weight:600 }
+}
+@media (max-width:400px) {
+  nav.has-service-menu { padding-inline:3vw }
+  nav.has-service-menu .nav-right { gap:6px }
+  nav.has-service-menu .nav-cta { font-size:12px; padding-inline:9px; text-align:center }
+  nav.has-service-menu .logo-wrap { gap:6px }
+  nav.has-service-menu .logo-wrap svg { max-width:34px }
+}
+@media (max-width:360px) {
+  nav.has-service-menu .nav-cta { white-space:normal; text-wrap:balance; line-height:1.25 }
+  nav.has-service-menu .logo-wrap { margin-right:8px }
+}
